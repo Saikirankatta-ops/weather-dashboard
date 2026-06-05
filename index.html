@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Weather Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🌤️ Weather Dashboard</h1>
+                <p class="subtitle">Real-time weather information powered by OpenWeatherMap API</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Section -->
+            <section class="search-section">
+                <form class="search-form" id="searchForm" aria-label="Weather search form">
+                    <div class="search-wrapper">
+                        <input 
+                            type="text" 
+                            id="cityInput" 
+                            class="city-input" 
+                            placeholder="Search for a city... (e.g., London, New York)"
+                            autocomplete="off"
+                            aria-label="City name input"
+                        >
+                        <button 
+                            type="submit" 
+                            class="search-btn" 
+                            aria-label="Search weather"
+                        >
+                            <span>🔍</span> Search
+                        </button>
+                    </div>
+                    <div class="search-hints">
+                        <p>Try: London, Paris, Tokyo, Sydney, New York</p>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Recent Searches -->
+            <section class="recent-searches" id="recentSearchesSection" style="display: none;">
+                <h3>Recent Searches</h3>
+                <div class="recent-list" id="recentList"></div>
+            </section>
+
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState" style="display: none;">
+                <div class="spinner"></div>
+                <p>Fetching weather data...</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-state" id="errorState" style="display: none;">
+                <div class="error-content">
+                    <p class="error-icon">⚠️</p>
+                    <h2>Weather Data Unavailable</h2>
+                    <p class="error-message" id="errorMessage"></p>
+                    <button class="retry-btn" id="retryBtn">Try Again</button>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-content">
+                    <p class="empty-icon">🌍</p>
+                    <h2>Welcome to Weather Dashboard</h2>
+                    <p>Search for any city to get started with live weather updates</p>
+                </div>
+            </div>
+
+            <!-- Weather Display -->
+            <section class="weather-display" id="weatherDisplay" style="display: none;">
+                <!-- Current Weather Card -->
+                <div class="weather-card main-weather-card">
+                    <div class="weather-header">
+                        <div class="location-info">
+                            <h2 id="cityName"></h2>
+                            <p id="countryCode"></p>
+                        </div>
+                        <div class="last-updated">
+                            <p>Last updated: <span id="lastUpdated">-</span></p>
+                        </div>
+                    </div>
+
+                    <div class="weather-main">
+                        <div class="temperature-section">
+                            <div class="weather-icon" id="weatherIcon">☀️</div>
+                            <div class="temp-display">
+                                <span class="temperature" id="temperature">--</span>
+                                <span class="unit">°C</span>
+                            </div>
+                        </div>
+
+                        <div class="weather-description">
+                            <h3 id="weatherDescription">-</h3>
+                            <p id="weatherDetails">-</p>
+                        </div>
+                    </div>
+
+                    <div class="weather-feels-like">
+                        <p>Feels Like: <span id="feelsLike">--</span>°C</p>
+                    </div>
+                </div>
+
+                <!-- Weather Metrics Grid -->
+                <div class="weather-metrics-grid">
+                    <!-- Humidity Card -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">💧</span>
+                            <h3>Humidity</h3>
+                        </div>
+                        <div class="metric-value">
+                            <span id="humidity">--</span>%
+                        </div>
+                        <div class="metric-details">
+                            <div class="humidity-bar">
+                                <div class="humidity-fill" id="humidityFill"></div>
+                            </div>
+                            <p id="humidityStatus">Moderate</p>
+                        </div>
+                    </div>
+
+                    <!-- Wind Speed Card -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">💨</span>
+                            <h3>Wind Speed</h3>
+                        </div>
+                        <div class="metric-value">
+                            <span id="windSpeed">--</span> m/s
+                        </div>
+                        <div class="metric-details">
+                            <p id="windDirection">-</p>
+                            <p id="windDescription">Calm</p>
+                        </div>
+                    </div>
+
+                    <!-- Pressure Card -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">🔽</span>
+                            <h3>Pressure</h3>
+                        </div>
+                        <div class="metric-value">
+                            <span id="pressure">--</span> hPa
+                        </div>
+                        <div class="metric-details">
+                            <p id="pressureStatus">Normal</p>
+                        </div>
+                    </div>
+
+                    <!-- Visibility Card -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">👁️</span>
+                            <h3>Visibility</h3>
+                        </div>
+                        <div class="metric-value">
+                            <span id="visibility">--</span> km
+                        </div>
+                        <div class="metric-details">
+                            <p id="visibilityStatus">Good</p>
+                        </div>
+                    </div>
+
+                    <!-- UV Index Card -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">☀️</span>
+                            <h3>UV Index</h3>
+                        </div>
+                        <div class="metric-value">
+                            <span id="uvIndex">--</span>
+                        </div>
+                        <div class="metric-details">
+                            <p id="uvStatus">Low</p>
+                        </div>
+                    </div>
+
+                    <!-- Cloud Coverage Card -->
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-icon">☁️</span>
+                            <h3>Cloud Coverage</h3>
+                        </div>
+                        <div class="metric-value">
+                            <span id="cloudiness">--</span>%
+                        </div>
+                        <div class="metric-details">
+                            <div class="cloud-bar">
+                                <div class="cloud-fill" id="cloudFill"></div>
+                            </div>
+                            <p id="cloudStatus">Partly Cloudy</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Min/Max Temperature -->
+                <div class="temp-extremes">
+                    <div class="extreme">
+                        <p class="extreme-label">🔴 High</p>
+                        <p class="extreme-value" id="tempMax">--°C</p>
+                    </div>
+                    <div class="extreme">
+                        <p class="extreme-label">🔵 Low</p>
+                        <p class="extreme-value" id="tempMin">--°C</p>
+                    </div>
+                </div>
+
+                <!-- Location Coordinates -->
+                <div class="location-coordinates">
+                    <p>Coordinates: <span id="coordinates">-</span></p>
+                    <p>Timezone: <span id="timezone">-</span> UTC</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with Fetch API & Async/Await | Powered by OpenWeatherMap</p>
+            <p>Data is real-time and updates every 5 minutes</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
